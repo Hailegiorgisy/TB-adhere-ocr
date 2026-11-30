@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import datetime
 import os
 from typing import Any, Dict, List, Optional
@@ -21,13 +20,6 @@ from database.db import (
     was_escalated_on_date,
 )
 from gateways.channels import IVRVoiceDispatcher, MultiChannelRouter, TelegramBotDispatcher
-=======
-from typing import List, Optional
-from fastapi import FastAPI, Header, HTTPException, status
-from pydantic import BaseModel
-
-from database.db import init_db, insert_enrollment, list_enrollments, log_reminder
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
 from gateways.mock_dispatcher import DryRunMockSMSDispatcher
 from services.scheduling_engine import AdherenceScheduler
 
@@ -43,12 +35,9 @@ class EnrollmentSyncPayload(BaseModel):
     hivStatus: str = "UNKNOWN"
     patientPhone: str
     supporterPhone: str = ""
-<<<<<<< HEAD
     preferredChannel: Optional[str] = None
     preferredLanguage: str = "am"
     telegramChatId: str = ""
-=======
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
     treatmentStartDate: str = ""
     meanOcrConfidence: float = 0.0
     lowConfidenceFields: List[str] = []
@@ -58,7 +47,6 @@ class EnrollmentSyncPayload(BaseModel):
     capturedAt: str = ""
 
 
-<<<<<<< HEAD
 class HEWRegisterPayload(BaseModel):
     hcCode: str
     ketena: str
@@ -108,27 +96,16 @@ def create_app(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid or missing X-API-Key header.",
             )
-=======
-def create_app(db_path: Optional[str] = None, sms_db_path: str = "/tmp/mock_sms_traffic.db") -> FastAPI:
-    app = FastAPI(title="SmartCare Adhere-ET & adhere2Regimen API", version="1.0.0")
-    conn = init_db(db_path)
-    dispatcher = DryRunMockSMSDispatcher(db_path=sms_db_path)
-    scheduler = AdherenceScheduler(gateway=dispatcher)
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
 
     @app.get("/health")
     def health():
         return {"status": "ok", "service": "adhere2regimen-sync"}
 
-<<<<<<< HEAD
     @app.post(
         "/api/v1/sync/enrollments",
         status_code=status.HTTP_201_CREATED,
         dependencies=[Depends(verify_api_key)],
     )
-=======
-    @app.post("/api/v1/sync/enrollments", status_code=status.HTTP_201_CREATED)
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
     def sync_enrollment(
         payload: EnrollmentSyncPayload,
         x_idempotency_key: Optional[str] = Header(default=None),
@@ -168,7 +145,6 @@ def create_app(db_path: Optional[str] = None, sms_db_path: str = "/tmp/mock_sms_
             "alerts_dispatched": len(alerts),
         }
 
-<<<<<<< HEAD
     @app.get("/api/v1/enrollments", dependencies=[Depends(verify_api_key)])
     def get_enrollments():
         return {"items": list_enrollments(conn)}
@@ -273,17 +249,6 @@ def create_app(db_path: Optional[str] = None, sms_db_path: str = "/tmp/mock_sms_
             })
 
         return {"reference_date": ref_date, "escalated_count": len(escalated), "escalations": escalated}
-=======
-    @app.get("/api/v1/enrollments")
-    def get_enrollments():
-        return {"items": list_enrollments(conn)}
-
-    @app.post("/api/v1/reminders/run")
-    def run_due_reminders():
-        enrollments = list_enrollments(conn)
-        dispatched = scheduler.process_due_reminders(enrollments)
-        return {"dispatched_count": len(dispatched), "results": dispatched}
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
 
     return app
 

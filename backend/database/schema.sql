@@ -1,8 +1,4 @@
-<<<<<<< HEAD
 -- Relational Schema: SmartCare Adhere-ET & adhere2Regimen (3-Channel + 3-Miss Escalation)
-=======
--- Relational Schema: SmartCare Adhere-ET & adhere2Regimen
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
 CREATE TABLE IF NOT EXISTS patients (
     id TEXT PRIMARY KEY,
     idempotency_key TEXT UNIQUE NOT NULL,
@@ -15,12 +11,9 @@ CREATE TABLE IF NOT EXISTS patients (
     hiv_status TEXT NOT NULL DEFAULT 'UNKNOWN',
     patient_phone TEXT NOT NULL,
     supporter_phone TEXT,
-<<<<<<< HEAD
     preferred_channel TEXT NOT NULL DEFAULT 'SMS_USSD',
     preferred_language TEXT NOT NULL DEFAULT 'am',
     telegram_chat_id TEXT DEFAULT '',
-=======
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
     treatment_start_date TEXT NOT NULL,
     mean_ocr_confidence REAL NOT NULL DEFAULT 0.0,
     ocr_edited_by_user INTEGER NOT NULL DEFAULT 0,
@@ -54,7 +47,6 @@ CREATE TABLE IF NOT EXISTS reminder_logs (
 CREATE TABLE IF NOT EXISTS adherence_confirmations (
     id TEXT PRIMARY KEY,
     patient_id TEXT NOT NULL REFERENCES patients(id),
-<<<<<<< HEAD
     confirmation_date TEXT NOT NULL,
     confirmation_timestamp TEXT NOT NULL,
     channel TEXT NOT NULL DEFAULT 'SMS_USSD',
@@ -82,9 +74,4 @@ CREATE TABLE IF NOT EXISTS escalation_logs (
     channel TEXT NOT NULL,
     target_contact TEXT NOT NULL,
     message_body TEXT NOT NULL
-=======
-    confirmation_timestamp TEXT NOT NULL,
-    dose_taken INTEGER NOT NULL,
-    notes TEXT
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
 );

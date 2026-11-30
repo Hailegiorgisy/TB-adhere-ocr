@@ -24,11 +24,7 @@ def init_db(db_path: Optional[str] = None) -> sqlite3.Connection:
     return conn
 
 
-<<<<<<< HEAD
 def default_regimen_for_tb_type(tb_type: str) -> Dict[str, Any]:
-=======
-def default_regimen_for_tb_type(tb_type: str) -> Dict[str, str]:
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
     if tb_type == "DR_TB":
         return {
             "regimen_name": "Bedaquiline + Pretomanid + Linezolid (DR-TB)",
@@ -60,29 +56,20 @@ def insert_enrollment(conn: sqlite3.Connection, payload: Dict[str, Any]) -> Dict
         start_dt = date.today()
     end_str = (start_dt + timedelta(days=int(regimen_cfg["duration_days"]))).isoformat()
 
-<<<<<<< HEAD
     preferred_channel = payload.get("preferredChannel") or (
         "IVR" if payload.get("riskTier") == "HIGH" else "SMS_USSD"
     )
 
-=======
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
     with conn:
         conn.execute(
             """
             INSERT INTO patients (
                 id, idempotency_key, hc_code, tb_register_no, age, sex, ketena,
                 tb_type, hiv_status, patient_phone, supporter_phone,
-<<<<<<< HEAD
                 preferred_channel, preferred_language, telegram_chat_id,
                 treatment_start_date, mean_ocr_confidence, ocr_edited_by_user,
                 ltfu_risk_score, risk_tier, captured_at, status
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE')
-=======
-                treatment_start_date, mean_ocr_confidence, ocr_edited_by_user,
-                ltfu_risk_score, risk_tier, captured_at, status
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE')
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
             """,
             (
                 patient_id,
@@ -96,12 +83,9 @@ def insert_enrollment(conn: sqlite3.Connection, payload: Dict[str, Any]) -> Dict
                 payload.get("hivStatus", "UNKNOWN"),
                 payload["patientPhone"],
                 payload.get("supporterPhone", ""),
-<<<<<<< HEAD
                 preferred_channel,
                 payload.get("preferredLanguage", "am"),
                 payload.get("telegramChatId", ""),
-=======
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
                 start_str,
                 float(payload.get("meanOcrConfidence", 0.0)),
                 1 if payload.get("ocrEditedByUser") else 0,
@@ -142,7 +126,6 @@ def list_enrollments(conn: sqlite3.Connection) -> List[Dict[str, Any]]:
     return [dict(r) for r in rows]
 
 
-<<<<<<< HEAD
 def find_patient_by_phone(conn: sqlite3.Connection, phone: str) -> Optional[Dict[str, Any]]:
     row = conn.execute(
         "SELECT * FROM patients WHERE patient_phone = ? AND status = 'ACTIVE' LIMIT 1",
@@ -280,8 +263,6 @@ def log_escalation(
         )
 
 
-=======
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
 def log_reminder(
     conn: sqlite3.Connection,
     patient_id: str,
@@ -302,7 +283,6 @@ def log_reminder(
             """,
             (str(uuid.uuid4()), patient_id, regimen_id, timestamp, provider_type, recipient_role, message_body, status),
         )
-<<<<<<< HEAD
 
 
 def has_reminder_sent_today(conn: sqlite3.Connection, patient_id: str, utc_date_prefix: str) -> bool:
@@ -315,5 +295,3 @@ def has_reminder_sent_today(conn: sqlite3.Connection, patient_id: str, utc_date_
         (patient_id, f"{utc_date_prefix}%"),
     ).fetchone()
     return row is not None
-=======
->>>>>>> e78c74839521ea511647fe6ee85e6c8a248d62e7
