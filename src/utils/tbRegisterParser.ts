@@ -57,7 +57,12 @@ export function parseTBRegisterRow(
   }
 
   let age: number | null = null;
-  const ageMatch = cleaned.match(/\b(\d{1,2})\s*(?:Y|YR|YRS)?\b/i);
+  const textWithoutRegOrKetena = cleaned
+    .replace(/\b(?:[A-Z]{2}-)?\d{2,4}\/\d{2,4}\b/gi, ' ')
+    .replace(/(?:KETENA|K)[-\s]?\d{1,2}\b/gi, ' ');
+  const ageMatch =
+    textWithoutRegOrKetena.match(/\b(\d{1,2})\s*(?:Y|YR|YRS)?\s*(?=\b(?:M|F|MALE|FEMALE)\b)/i) ||
+    textWithoutRegOrKetena.match(/\b(\d{1,2})\s*(?:Y|YR|YRS)\b/i);
   if (ageMatch) {
     const parsedAge = parseInt(ageMatch[1], 10);
     if (parsedAge >= 1 && parsedAge <= 110) age = parsedAge;
@@ -72,8 +77,8 @@ export function parseTBRegisterRow(
   if (!tbType) lowConfidenceFields.push('tbType');
 
   let hivStatus: ExtractedTBRecord['hivStatus'] = 'UNKNOWN';
-  if (/HIV\s*\+|HIV\s*POS|\bR\b/i.test(cleaned)) hivStatus = 'POS';
-  else if (/HIV\s*-|HIV\s*NEG|\bNR\b/i.test(cleaned)) hivStatus = 'NEG';
+  if (/HIV\s*(?:\+|POS|REACTIVE|\bR\b)/i.test(cleaned)) hivStatus = 'POS';
+  else if (/HIV\s*(?:-|NEG|NON[-\s]?REACTIVE|\bNR\b)/i.test(cleaned)) hivStatus = 'NEG';
   else lowConfidenceFields.push('hivStatus');
 
   const phoneMatches = cleaned.match(/(?:\+?251|0)?[97]\d[\s-]?\d{3}[\s-]?\d{4}/g) || [];

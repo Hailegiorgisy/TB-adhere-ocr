@@ -23,7 +23,7 @@ import {
   purgeTemporaryPhoto,
 } from './src/services/offlineSyncQueue';
 
-const FACILITY_CODE = 'AA-KK-W08';
+const FACILITY_CODE = process.env.EXPO_PUBLIC_FACILITY_CODE || 'AA-KK-W08';
 
 export default function App() {
   const [permission, requestPermission] = useCameraPermissions();
@@ -90,19 +90,25 @@ export default function App() {
       Alert.alert('Missing Required Fields', 'Please confirm TB Register # and Patient Phone.');
       return;
     }
+    const finalRecord: ExtractedTBRecord = {
+      ...record,
+      idempotencyKey: `${FACILITY_CODE}:${record.tbRegisterNo.trim().toUpperCase() || Date.now()}:${record.treatmentStartDate}`,
+    };
     setBusy(true);
     try {
-      const res = await enqueueVerifiedEnrollment(record, tempPhotoUri, editedByUser);
+      const res = await enqueueVerifiedEnrollment(finalRecord, tempPhotoUri, editedByUser);
       setTempPhotoUri(null);
       setRecord(null);
       await refreshQueueStatus();
 
       Alert.alert(
         res.syncedImmediately ? 'Saved & Synced to Server' : 'Saved Offline (Queued for Sync)',
-        `Raw register photo permanently purged.\nRisk Tier: ${record.riskTier} (${(
-          record.ltfuRiskScore * 100
+        `Raw register photo permanently purged.\nRisk Tier: ${finalRecord.riskTier} (${(
+          finalRecord.ltfuRiskScore * 100
         ).toFixed(1)}% LTFU risk).\nPending Offline Queue: ${res.queueCount}`
       );
+    } catch (err: any) {
+      Alert.alert('Save Error', err?.message || 'Unable to save verified enrollment.');
     } finally {
       setBusy(false);
     }

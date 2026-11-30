@@ -1,31 +1,29 @@
-# SmartCare Adhere-ET OCR (Offline-First Android App)
+# SmartCare Adhere-ET OCR & adhere2Regimen
 
-Offline-first React Native (Expo) mobile module engineered by **EASE AFRICA** (`easeafrica.org.et`) to digitize single rows from Ethiopia's paper **National TB Unit Register**, compute baseline Loss to Follow-Up (LTFU) risk scores, purge raw register images immediately after verification, and automatically sync queued records to your PostgreSQL backend whenever internet connectivity becomes available.
+Offline-first React Native (Expo) mobile OCR module + Python (`FastAPI` / `adhere2Regimen`) adherence backend engineered by **EASE AFRICA** (`easeafrica.org.et`).
 
-## Architecture Highlights
-1. **100% On-Device OCR (`rn-mlkit-ocr` with bundled Latin model):** Works in TB clinics with zero internet connectivity.
-2. **Zero Raw Image Persistence:** Immediately deletes the temporary camera image (`FileSystem.deleteAsync`) the moment the TB focal person taps **Verify, Purge Photo & Queue Sync**.
-3. **Durable Offline Outbox (`expo-sqlite` + `@react-native-community/netinfo`):** Stores verified JSON records in a local SQLite WAL queue with unique `idempotency_key` protection and automatically flushes them to `POST /api/v1/sync/enrollments` as soon as mobile data or Wi-Fi reconnects.
+## Monorepo Structure
+- **Root (`/`)**: Expo SDK 52 Android app (`TB-adhere-ocr`) with on-device `@react-native-ml-kit/text-recognition`, volatile-memory photo purge, LTFU risk scoring, and offline SQLite sync queue (`POST /api/v1/sync/enrollments`).
+- **`backend/`**: `adhere2Regimen` FastAPI sync server, SQLite/SQL relational schema (`patients`, `regimens`, `reminder_logs`, `adherence_confirmations`), risk-stratified `AdherenceScheduler`, and `DryRunMockSMSDispatcher`.
 
-## Quick Setup with GitHub (`hailegiorgisy/smartcare-adhere-et-ocr`)
-
+## Running the Backend (`backend/`)
 ```bash
-git init
-git add .
-git commit -m "feat: initial offline-first TB register OCR and SQLite auto-sync module"
-git branch -M main
-git remote add origin https://github.com/hailegiorgisy/smartcare-adhere-et-ocr.git
-git push -u origin main
+cd backend
+pip install -r requirements.txt
+uvicorn app:app --reload --port 8000
 ```
 
-## Building the Installable Android APK (Expo EAS)
+Run backend tests & dry-run simulation:
+```bash
+cd backend
+pytest -v
+python main.py
+```
+
+## Running / Building the Mobile App
+Set `EXPO_PUBLIC_API_URL` (e.g., `http://<your-server-ip>:8000` or `https://api.easeafrica.org.et`) and `EXPO_PUBLIC_FACILITY_CODE` in `.env` (see `.env.example`), then build natively:
 ```bash
 npm install
-npx eas-cli login
-npx eas-cli build -p android --profile preview
+npx expo prebuild --platform android
+npx expo run:android
 ```
-
-## Linking to Your Database Backend (`POST /api/v1/sync/enrollments`)
-Set `EXPO_PUBLIC_API_URL` (e.g., `https://api.easeafrica.org.et` or your AAHB server IP) in `.env`. Each queued enrollment sends:
-- Header: `X-Idempotency-Key: <hcCode>:<tbRegisterNo>:<YYYY-MM-DD>`
-- Body: JSON payload matching the `patients` table (`tbRegisterNo`, `age`, `sex`, `ketena`, `tbType`, `hivStatus`, `patientPhone`, `supporterPhone`, `ltfuRiskScore`, `riskTier`, `meanOcrConfidence`, `ocrEditedByUser`).

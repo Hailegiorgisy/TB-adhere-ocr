@@ -4,6 +4,7 @@ import NetInfo from '@react-native-community/netinfo';
 import { ExtractedTBRecord } from '../utils/tbRegisterParser';
 
 const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL || 'https://api.easeafrica.org.et';
+const API_KEY = process.env.EXPO_PUBLIC_API_KEY || '';
 
 let dbInstance: SQLite.SQLiteDatabase | null = null;
 
@@ -91,6 +92,7 @@ export async function flushOutboxToServer(): Promise<{ uploaded: number; failed:
         headers: {
           'Content-Type': 'application/json',
           'X-Idempotency-Key': row.idempotency_key,
+          ...(API_KEY ? { 'X-API-Key': API_KEY } : {}),
         },
         body: row.payload_json,
       });
